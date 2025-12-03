@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рецепты - FitnessPro+</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: #f5f5f7;
+            padding-top: 60px;
+        }
+        
+        .recipes-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .recipes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .recipe-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+        }
+        
+        .recipe-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .recipe-card-header {
+            background: linear-gradient(135deg, #007AFF 0%, #0056CC 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .recipe-card-header h3 {
+            margin: 0;
+            font-size: 1.2em;
+            flex: 1;
+        }
+        
+        .recipe-calories {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        
+        .recipe-card-body {
+            padding: 20px;
+        }
+        
+        .recipe-card-footer {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            text-align: right;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        
+        .empty-state i {
+            font-size: 4em;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+        
+        @media (max-width: 768px) {
+            .recipes-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .recipes-container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="nav-header">
+        <button class="back-btn" onclick="window.history.back()">
+            <i class="fas fa-arrow-left"></i>
+        </button>
+        <h1>Все рецепты</h1>
+        <button class="home-btn" onclick="window.location.href='index.html'">
+            <i class="fas fa-home"></i>
+        </button>
+    </div>
+    
+    <div class="recipes-container">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h1><i class="fas fa-book-open"></i> Полная книга рецептов</h1>
+            <p style="color: #666;">Все рецепты из плана питания FitnessPro+</p>
+        </div>
+        
+        <div class="recipes-grid" id="all-recipes">
+            <!-- Рецепты загрузятся динамически -->
+        </div>
+    </div>
+
+    <script>
+        // Все рецепты из основного приложения
+        const allRecipes = {
+            'Овсяная каша с ягодами и орехами': {
+                name: 'Овсяная каша с ягодами и орехами',
+                calories: 350,
+                time: '15 мин',
+                difficulty: 'легко',
+                ingredients: [
+                    'Овсяные хлопья - 50г',
+                    'Молоко 2.5% - 200мл',
+                    'Смесь замороженных ягод (малина, черника, клубника) - 100г',
+                    'Грецкие орехи - 20г',
+                    'Мед - 1 чайная ложка',
+                    'Щепотка соли'
+                ],
+                instructions: [
+                    'В небольшой кастрюле доведите молоко до кипения',
+                    'Добавьте овсяные хлопья и щепотку соли',
+                    'Уменьшите огонь и варите 5-7 минут, помешивая',
+                    'Добавьте замороженные ягоды и готовьте еще 2 минуты',
+                    'Снимите с огня, добавьте мед и измельченные орехи',
+                    'Подавайте теплым, можно украсить свежими ягодами'
+                ],
+                nutrition: {
+                    protein: '15г',
+                    carbs: '58г',
+                    fat: '12г'
+                }
+            },
+            'Творог с бананом и медом': {
+                name: 'Творог с бананом и медом',
+                calories: 320,
+                time: '5 мин',
+                difficulty: 'легко',
+                ingredients: [
+                    'Творог 5% - 150г',
+                    'Банан - 1 средний',
+                    'Мед - 1 чайная ложка',
+                    'Грецкие орехи - 20г',
+                    'Корица - по вкусу'
+                ],
+                instructions: [
+                    'Творог переложите в глубокую тарелку',
+                    'Банан нарежьте кружочками и добавьте к творогу',
+                    'Полейте медом и посыпьте корицей',
+                    'Орехи измельчите и посыпьте сверху',
+                    'Тщательно перемешайте перед употреблением'
+                ],
+                nutrition: {
+                    protein: '25г',
+                    carbs: '35г',
+                    fat: '8г'
+                }
+            },
+            'Куриная грудка с гречкой и овощами': {
+                name: 'Куриная грудка с гречкой и овощами',
+                calories: 450,
+                time: '40 мин',
+                difficulty: 'средне',
+                ingredients: [
+                    'Куриная грудка - 150г',
+                    'Гречка - 100г (сухой вес)',
+                    'Брокколи - 100г',
+                    'Морковь - 50г',
+                    'Лук репчатый - 1/2 шт',
+                    'Оливковое масло - 1 ст.л.',
+                    'Специи: соль, перец, паприка'
+                ],
+                instructions: [
+                    'Гречку промойте, залейте водой 1:2, варите 15-20 минут',
+                    'Куриную грудку нарежьте кубиками, посолите и поперчите',
+                    'Овощи нарежьте: брокколи разделите на соцветия, морковь нарежьте соломкой, лук полукольцами',
+                    'На разогретой сковороде с оливковым маслом обжарьте лук до прозрачности',
+                    'Добавьте морковь, обжаривайте 5 минут',
+                    'Добавьте курицу, жарьте до золотистой корочки',
+                    'В отдельной кастрюле отварите брокколи 5-7 минут',
+                    'Смешайте готовую гречку с курицей и овощами',
+                    'Подавайте с брокколи, украсив зеленью'
+                ],
+                nutrition: {
+                    protein: '35г',
+                    carbs: '45г',
+                    fat: '12г'
+                }
+            },
+            'Рыба с овощами на пару': {
+                name: 'Рыба с овощами на пару',
+                calories: 400,
+                time: '25 мин',
+                difficulty: 'легко',
+                ingredients: [
+                    'Филе лосося - 150г',
+                    'Брокколи - 100г',
+                    'Цветная капуста - 100г',
+                    'Морковь - 50г',
+                    'Лимон - 1/2 шт',
+                    'Оливковое масло - 1 ч.л.',
+                    'Специи: соль, перец, укроп'
+                ],
+                instructions: [
+                    'Рыбу промойте, обсушите бумажным полотенцем',
+                    'Сбрызните лимонным соком, посолите и поперчите',
+                    'Овощи нарежьте на кусочки одинакового размера',
+                    'В пароварку уложите рыбу и овощи',
+                    'Готовьте на пару 15-20 минут до готовности рыбы',
+                    'Проверьте готовность: рыба должна легко разделяться на волокна',
+                    'Подавайте горячей, сбрызнув оливковым маслом и украсив укропом'
+                ],
+                nutrition: {
+                    protein: '30г',
+                    carbs: '25г',
+                    fat: '15г'
+                }
+            },
+            'Смузи-боул с семенами чиа': {
+                name: 'Смузи-боул с семенами чиа',
+                calories: 300,
+                time: '10 мин',
+                difficulty: 'легко',
+                ingredients: [
+                    'Бананы - 2 шт',
+                    'Смесь ягод (малина, черника, ежевика) - 150г',
+                    'Йогурт натуральный - 100г',
+                    'Семена чиа - 15г',
+                    'Мед - 1 ч.л.',
+                    'Гранола для украшения'
+                ],
+                instructions: [
+                    'Бананы нарежьте кусочками и заморозьте на 2 часа',
+                    'Замороженные бананы и ягоды поместите в блендер',
+                    'Добавьте йогурт и взбейте до однородной массы',
+                    'Семена чиа залейте 50 мл воды и оставьте на 10 минут',
+                    'Выложите смузи в миску, сверху добавьте набухшие семена чиа',
+                    'Полейте медом и посыпьте гранолой',
+                    'Подавайте сразу же'
+                ],
+                nutrition: {
+                    protein: '12г',
+                    carbs: '52г',
+                    fat: '8г'
+                }
+            },
+            'Омлет с овощами и сыром': {
+                name: 'Омлет с овощами и сыром',
+                calories: 380,
+                time: '15 мин',
+                difficulty: 'легко',
+                ingredients: [
+                    'Яйца - 3 шт',
+                    'Помидоры - 100г',
+                    'Болгарский перец - 1/2 шт',
+                    'Лук - 1/4 шт',
+                    'Сыр - 30г',
+                    'Оливковое масло - 1 ч.л.',
+                    'Специи: соль, перец'
+                ],
+                instructions: [
+                    'Овощи нарежьте кубиками',
+                    'Яйца взбейте вилкой с солью и перцем',
+                    'На разогретой сковороде обжарьте овощи 5 минут',
+                    'Залейте яйцами и готовьте на среднем огне',
+                    'Посыпьте сыром, накройте крышкой и готовьте еще 3 минуты',
+                    'Подавайте горячим'
+                ],
+                nutrition: {
+                    protein: '28г',
+                    carbs: '12г',
+                    fat: '22г'
+                }
+            }
+        };
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.getElementById('all-recipes');
+            
+            if (Object.keys(allRecipes).length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-utensils"></i>
+                        <h3>Рецепты не найдены</h3>
+                        <p>Пока нет доступных рецептов</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = Object.entries(allRecipes).map(([name, recipe]) => `
+                <div class="recipe-card">
+                    <div class="recipe-card-header">
+                        <h3>${recipe.name}</h3>
+                        <span class="recipe-calories">${recipe.calories} ккал</span>
+                    </div>
+                    <div class="recipe-card-body">
+                        <p style="color: #666; margin-bottom: 15px;">
+                            <i class="fas fa-clock" style="color: #007AFF;"></i> ${recipe.time} • 
+                            <i class="fas fa-signal" style="color: #4CD964;"></i> ${recipe.difficulty}
+                        </p>
+                        <div style="color: #666; font-size: 0.9em;">
+                            <div style="margin-bottom: 10px;"><strong>Основные ингредиенты:</strong></div>
+                            <div>${recipe.ingredients.slice(0, 3).join(', ')}...</div>
+                        </div>
+                    </div>
+                    <div class="recipe-card-footer">
+                        <button class="btn-small" onclick="viewRecipe('${name}')">
+                            <i class="fas fa-book-open"></i> Открыть рецепт
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        });
+        
+        function viewRecipe(recipeName) {
+            const recipe = allRecipes[recipeName];
+            if (!recipe) return;
+            
+            const modalHTML = `
+                <div class="meal-form-container">
+                    <div class="meal-form">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h2 style="margin: 0;">${recipe.name}</h2>
+                            <button onclick="this.closest('.meal-form-container').remove()" 
+                                    style="background: none; border: none; font-size: 1.5em; cursor: pointer; color: #666;">×</button>
+                        </div>
+                        
+                        <div class="recipe-meta" style="margin-bottom: 20px;">
+                            <span><i class="fas fa-fire" style="color: #FF9500;"></i> ${recipe.calories} ккал</span>
+                            <span><i class="fas fa-clock" style="color: #007AFF;"></i> ${recipe.time}</span>
+                            <span><i class="fas fa-signal" style="color: #4CD964;"></i> ${recipe.difficulty}</span>
+                        </div>
+                        
+                        <div class="recipe-section">
+                            <h3>Ингредиенты</h3>
+                            <ul>
+                                ${recipe.ingredients.map(ing => `<li>${ing}</li>`).join('')}
+                            </ul>
+                        </div>
+                        
+                        <div class="recipe-section">
+                            <h3>Приготовление</h3>
+                            <ol>
+                                ${recipe.instructions.map((step, i) => `<li>${step}</li>`).join('')}
+                            </ol>
+                        </div>
+                        
+                        <div class="recipe-section">
+                            <h3>Пищевая ценность</h3>
+                            <div class="recipe-nutrition">
+                                <div class="nutrition-item nutrition-protein">
+                                    <div style="font-size: 1.5em; font-weight: 800;">${recipe.nutrition.protein}</div>
+                                    <div>Белки</div>
+                                </div>
+                                <div class="nutrition-item nutrition-carbs">
+                                    <div style="font-size: 1.5em; font-weight: 800;">${recipe.nutrition.carbs}</div>
+                                    <div>Углеводы</div>
+                                </div>
+                                <div class="nutrition-item nutrition-fat">
+                                    <div style="font-size: 1.5em; font-weight: 800;">${recipe.nutrition.fat}</div>
+                                    <div>Жиры</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 30px; display: flex; gap: 15px;">
+                            <button class="btn-secondary" onclick="this.closest('.meal-form-container').remove()">
+                                Закрыть
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+        }
+        
+        // Добавляем стили для модального окна, если их нет
+        if (!document.querySelector('link[href="style.css"]')) {
+            const style = document.createElement('style');
+            style.textContent = `
+                .meal-form-container {
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    background: rgba(0,0,0,0.8);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    z-index: 2000;
+                    padding: 20px;
+                }
+                
+                .meal-form {
+                    background: white;
+                    border-radius: 25px;
+                    padding: 30px;
+                    max-width: 500px;
+                    width: 100%;
+                    max-height: 80vh;
+                    overflow-y: auto;
+                }
+                
+                .recipe-section {
+                    margin-bottom: 25px;
+                }
+                
+                .recipe-nutrition {
+                    display: flex;
+                    gap: 15px;
+                    margin-top: 25px;
+                }
+                
+                .nutrition-item {
+                    flex: 1;
+                    text-align: center;
+                    padding: 15px;
+                    border-radius: 12px;
+                    font-weight: 600;
+                }
+                
+                .nutrition-protein {
+                    background: #E8F5E9;
+                    color: #4CAF50;
+                }
+                
+                .nutrition-carbs {
+                    background: #FFF3E0;
+                    color: #FF9800;
+                }
+                
+                .nutrition-fat {
+                    background: #FCE4EC;
+                    color: #E91E63;
+                }
+                
+                .btn-secondary {
+                    background: white;
+                    color: #007AFF;
+                    border: 2px solid #007AFF;
+                    border-radius: 15px;
+                    padding: 15px;
+                    font-size: 16px;
+                    font-weight: 600;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                    width: 100%;
+                }
+                
+                .btn-secondary:hover {
+                    background: #f0f8ff;
+                }
+                
+                .btn-small {
+                    background: #007AFF;
+                    color: white;
+                    border: none;
+                    border-radius: 10px;
+                    padding: 8px 16px;
+                    font-size: 0.9em;
+                    font-weight: 600;
+                    cursor: pointer;
+                }
+            `;
+            document.head.appendChild(style);
+        }
+    </script>
+</body>
+</html>
