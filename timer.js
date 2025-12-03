@@ -278,14 +278,17 @@ function completeWorkout() {
     if (window.updateProgressScreen) {
         window.updateProgressScreen();
     }
+    if (window.updateDiaryScreen) {
+        window.updateDiaryScreen();
+    }
 }
 
 // Начать тренировку с таймером
 function startWorkoutWithTimer(workoutId) {
     const allWorkouts = [
-        ...(window.homeWorkouts || []),
-        ...(window.gymWorkouts || []),
-        ...(window.cardioWorkouts || [])
+        ...window.homeWorkouts,
+        ...window.gymWorkouts,
+        ...window.cardioWorkouts
     ];
     
     const workout = allWorkouts.find(w => w.id === workoutId);
@@ -344,48 +347,7 @@ function initTimer() {
     document.addEventListener('DOMContentLoaded', () => {
         // Добавить кнопку завершения упражнения
         addFinishExerciseButton();
-        
-        // Переопределяем функцию startWorkout для использования таймера
-        const originalStartWorkout = window.startWorkout;
-        if (originalStartWorkout) {
-            window.startWorkout = function(workoutId) {
-                const useTimer = confirm('Начать тренировку с таймером отдыха? (Да - с таймером, Нет - без таймера)');
-                
-                if (useTimer) {
-                    startWorkoutWithTimer(workoutId);
-                } else {
-                    originalStartWorkout.call(this, workoutId);
-                }
-            };
-        }
-        
-        // Добавляем звуковые уведомления (если поддерживается)
-        if (window.Notification && Notification.permission === 'default') {
-            Notification.requestPermission();
-        }
     });
-    
-    // Функция для отправки уведомлений
-    function sendNotification(title, body) {
-        if (window.Notification && Notification.permission === 'granted') {
-            new Notification(title, { 
-                body, 
-                icon: 'https://img.icons8.com/color/96/000000/weightlift.png',
-                requireInteraction: true
-            });
-        }
-    }
-    
-    // Проверяем окончание отдыха
-    setInterval(() => {
-        if (isRestTime && restSeconds === totalRestSeconds - 5) {
-            // За 5 секунд до конца отдыха
-            sendNotification('FitnessPro+', 'Осталось 5 секунд отдыха!');
-        }
-        if (isRestTime && restSeconds === totalRestSeconds) {
-            sendNotification('FitnessPro+', 'Отдых завершен! Начинайте следующее упражнение.');
-        }
-    }, 1000);
 }
 
 // Экспортируем функции для использования в других файлах

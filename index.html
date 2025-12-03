@@ -23,222 +23,219 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- Стили -->
-    <link rel="stylesheet" href="style.css">
-    
-    <!-- PWA Service Worker -->
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('sw.js')
-                    .then(registration => {
-                        console.log('Service Worker зарегистрирован');
-                    })
-                    .catch(err => {
-                        console.log('Ошибка регистрации Service Worker:', err);
-                    });
-            });
-        }
-    </script>
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <!-- Панель навигации -->
+    <!-- Навигационная панель -->
     <div class="nav-header" id="nav-header">
-        <button class="back-btn" onclick="goBack()" style="display: none;">
+        <button class="back-btn" id="back-btn" onclick="goBack()" style="display: none;">
             <i class="fas fa-arrow-left"></i>
         </button>
         <h1 id="current-screen-title">FitnessPro+</h1>
-        <button class="home-btn" onclick="showScreen('home')">
-            <i class="fas fa-home"></i>
+        <button class="settings-btn" onclick="showSettings()">
+            <i class="fas fa-cog"></i>
         </button>
     </div>
 
-    <!-- Экран авторизации -->
+    <!-- Нижняя навигация -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="showScreen('home')">
+            <i class="fas fa-home"></i>
+            <span>Главная</span>
+        </div>
+        <div class="nav-item" onclick="showScreen('workouts')">
+            <i class="fas fa-dumbbell"></i>
+            <span>Тренировки</span>
+        </div>
+        <div class="nav-item" onclick="showScreen('nutrition')">
+            <i class="fas fa-utensils"></i>
+            <span>Питание</span>
+        </div>
+        <div class="nav-item" onclick="showScreen('progress')">
+            <i class="fas fa-chart-line"></i>
+            <span>Прогресс</span>
+        </div>
+        <div class="nav-item" onclick="showScreen('profile')">
+            <i class="fas fa-user"></i>
+            <span>Профиль</span>
+        </div>
+    </div>
+
+    <!-- ЭКРАН АВТОРИЗАЦИИ -->
     <div id="auth-screen" class="screen active">
         <div class="auth-container">
-            <div class="auth-emoji">💪</div>
-            <h1 class="auth-title">FitnessPro+</h1>
-            <p class="auth-subtitle">Ваш персональный фитнес-помощник</p>
+            <div class="auth-header">
+                <div class="app-logo">
+                    <i class="fas fa-dumbbell"></i>
+                </div>
+                <h1>FitnessPro+</h1>
+                <p>Ваш персональный фитнес-помощник</p>
+            </div>
             
             <div class="auth-tabs">
-                <div class="auth-tab active" onclick="showAuthTab('login')">Вход</div>
-                <div class="auth-tab" onclick="showAuthTab('register')">Регистрация</div>
+                <button class="auth-tab active" onclick="showAuthTab('login')">Вход</button>
+                <button class="auth-tab" onclick="showAuthTab('register')">Регистрация</button>
             </div>
             
             <!-- Форма входа -->
             <div id="login-form" class="auth-form active">
-                <input type="email" id="login-email" class="form-input" placeholder="Email" value="demo@fitnesspro.ru">
-                <input type="password" id="login-password" class="form-input" placeholder="Пароль" value="123456">
-                <button class="btn-primary" onclick="login()">Войти в приложение</button>
-                <p class="auth-switch">Нет аккаунта? <a href="#" onclick="showAuthTab('register')">Зарегистрироваться</a></p>
+                <input type="email" id="login-email" class="auth-input" placeholder="Email" value="demo@fitnesspro.ru">
+                <input type="password" id="login-password" class="auth-input" placeholder="Пароль" value="123456">
+                <button class="auth-btn" onclick="login()">
+                    <i class="fas fa-sign-in-alt"></i> Войти
+                </button>
+                <p class="auth-note">
+                    Для демо-входа используйте:<br>
+                    Email: demo@fitnesspro.ru<br>
+                    Пароль: 123456
+                </p>
             </div>
             
             <!-- Форма регистрации -->
             <div id="register-form" class="auth-form">
-                <input type="text" id="register-name" class="form-input" placeholder="Ваше имя">
-                <input type="email" id="register-email" class="form-input" placeholder="Email">
-                <input type="password" id="register-password" class="form-input" placeholder="Пароль (минимум 6 символов)">
+                <input type="text" id="register-name" class="auth-input" placeholder="Имя">
+                <input type="email" id="register-email" class="auth-input" placeholder="Email">
+                <input type="password" id="register-password" class="auth-input" placeholder="Пароль (минимум 6 символов)">
+                
                 <div class="form-row">
-                    <input type="number" id="register-age" class="form-input" placeholder="Возраст" min="10" max="100">
-                    <select id="register-gender" class="form-select">
+                    <input type="number" id="register-age" class="auth-input" placeholder="Возраст">
+                    <select id="register-gender" class="auth-select">
                         <option value="">Пол</option>
                         <option value="male">Мужской</option>
                         <option value="female">Женский</option>
                     </select>
                 </div>
-                <select id="register-goal" class="form-select">
-                    <option value="">Цель тренировок</option>
+                
+                <select id="register-goal" class="auth-select">
+                    <option value="">Цель</option>
                     <option value="weight_loss">Похудение</option>
                     <option value="muscle_gain">Набор массы</option>
                     <option value="maintenance">Поддержание формы</option>
                 </select>
-                <button class="btn-primary" onclick="register()">Создать аккаунт</button>
-                <p class="auth-switch">Уже есть аккаунт? <a href="#" onclick="showAuthTab('login')">Войти</a></p>
-            </div>
-            
-            <div class="demo-info">
-                <p><strong>Демо-доступ:</strong> email: demo@fitnesspro.ru | пароль: 123456</p>
+                
+                <button class="auth-btn" onclick="register()">
+                    <i class="fas fa-user-plus"></i> Зарегистрироваться
+                </button>
             </div>
         </div>
     </div>
 
-    <!-- Главный экран -->
+    <!-- ГЛАВНЫЙ ЭКРАН -->
     <div id="home-screen" class="screen">
-        <div class="header">
-            <div class="header-content">
-                <h1><i class="fas fa-dumbbell"></i> FitnessPro+</h1>
-                <p>Привет, <span id="user-name">Алексей</span>! <span id="streak-count">🔥7</span></p>
+        <div class="home-container">
+            <!-- Приветствие -->
+            <div class="welcome-section">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <span id="user-initials">А</span>
+                    </div>
+                    <div>
+                        <h2 id="user-name">Алексей</h2>
+                        <div class="streak-count" id="streak-count">🔥7</div>
+                    </div>
+                </div>
+                <div class="current-date" id="current-date"></div>
             </div>
-            <div class="stats-bar">
-                <div class="stat">
-                    <div class="stat-value" id="today-activity">45</div>
-                    <div class="stat-label">минут</div>
+            
+            <!-- Статистика за сегодня -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #007AFF;">
+                        <i class="fas fa-running"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="today-activity">45</div>
+                        <div class="stat-label">минут активности</div>
+                    </div>
                 </div>
-                <div class="stat">
-                    <div class="stat-value" id="today-calories">320</div>
-                    <div class="stat-label">ккал</div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #4CD964;">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="today-calories">320</div>
+                        <div class="stat-label">ккал сожжено</div>
+                    </div>
                 </div>
-                <div class="stat">
-                    <div class="stat-value" id="today-water">6</div>
-                    <div class="stat-label">стаканов</div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="main-content">
-            <!-- Виджет воды -->
-            <div class="water-widget">
-                <div class="widget-header">
-                    <h2><i class="fas fa-tint"></i> Водный баланс</h2>
-                    <span class="water-drop">💧</span>
-                </div>
-                <div class="water-progress">
-                    <div class="water-fill" id="water-fill" style="width: 75%"></div>
-                </div>
-                <div class="water-info">
-                    <span id="water-current">6 / 8 стаканов</span>
-                    <span>Цель: 2.5л</span>
-                </div>
-                <div class="water-controls">
-                    <button class="btn-water" onclick="addWater(0.5)">+0.5</button>
-                    <button class="btn-water" onclick="addWater(1)">+1 стакан</button>
-                    <button class="btn-water btn-reset" onclick="resetWater()">Сбросить</button>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #2196F3;">
+                        <i class="fas fa-tint"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="today-water">6</div>
+                        <div class="stat-label">стаканов воды</div>
+                    </div>
                 </div>
             </div>
             
-            <!-- Быстрый старт -->
-            <div class="quick-actions">
-                <h2 class="section-title"><i class="fas fa-bolt"></i> Быстрый старт</h2>
-                <div class="action-grid">
-                    <div class="action-card" onclick="showScreen('workouts')">
-                        <div class="action-icon" style="background: #007AFF;">
-                            <i class="fas fa-running"></i>
-                        </div>
-                        <h3>Тренировки</h3>
-                        <p>10 домашних + 10 зальных</p>
+            <!-- Водный баланс -->
+            <div class="water-section">
+                <h3><i class="fas fa-tint"></i> Водный баланс</h3>
+                <div class="water-progress">
+                    <div class="water-fill" id="water-fill"></div>
+                </div>
+                <div class="water-controls">
+                    <div class="water-info">
+                        <span id="water-current">6 / 8 стаканов</span>
                     </div>
-                    <div class="action-card" onclick="showScreen('nutrition')">
-                        <div class="action-icon" style="background: #4CD964;">
-                            <i class="fas fa-utensils"></i>
-                        </div>
-                        <h3>Питание</h3>
-                        <p>План на всю неделю</p>
-                    </div>
-                    <div class="action-card" onclick="showScreen('calculator')">
-                        <div class="action-icon" style="background: #FF9500;">
-                            <i class="fas fa-calculator"></i>
-                        </div>
-                        <h3>Калькулятор</h3>
-                        <p>Калории и БЖУ</p>
-                    </div>
-                    <div class="action-card" onclick="showScreen('progress')">
-                        <div class="action-icon" style="background: #FF3B30;">
-                            <i class="fas fa-chart-line"></i>
-                        </div>
-                        <h3>Прогресс</h3>
-                        <p>Статистика и достижения</p>
+                    <div class="water-buttons">
+                        <button class="water-btn" onclick="addWater(1)">+1 стакан</button>
+                        <button class="water-btn" onclick="resetWater()">Сбросить</button>
                     </div>
                 </div>
             </div>
             
             <!-- Сегодняшний план -->
-            <div class="today-plan">
+            <div class="section">
                 <div class="section-header">
-                    <h2><i class="fas fa-calendar-day"></i> Сегодняшний план</h2>
-                    <span class="date" id="current-date"></span>
+                    <h3><i class="fas fa-calendar-day"></i> План на сегодня</h3>
+                    <button class="btn-small" onclick="showScreen('nutrition')">
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
                 </div>
-                <div class="plan-content" id="today-plan">
-                    <!-- Динамически загрузится -->
+                <div id="today-plan" class="today-plan">
+                    <!-- Динамически загружается -->
                 </div>
             </div>
             
-            <!-- Рекомендации -->
-            <div class="recommendations">
-                <h2 class="section-title"><i class="fas fa-fire"></i> Рекомендуемые тренировки</h2>
-                <div class="recommendation-list" id="recommended-workouts">
-                    <!-- Динамически загрузится -->
+            <!-- Рекомендуемые тренировки -->
+            <div class="section">
+                <div class="section-header">
+                    <h3><i class="fas fa-dumbbell"></i> Рекомендуемые тренировки</h3>
+                    <button class="btn-small" onclick="showScreen('workouts')">
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+                <div id="recommended-workouts" class="recommended-list">
+                    <!-- Динамически загружается -->
                 </div>
             </div>
-        </div>
-        
-        <!-- Навигация -->
-        <nav class="bottom-nav">
-            <a href="#" class="nav-item active" onclick="showScreen('home')">
-                <i class="fas fa-home"></i>
-                <span>Главная</span>
-            </a>
-            <a href="#" class="nav-item" onclick="showScreen('workouts')">
-                <i class="fas fa-dumbbell"></i>
-                <span>Тренировки</span>
-            </a>
-            <a href="#" class="nav-item" onclick="showScreen('nutrition')">
-                <i class="fas fa-utensils"></i>
-                <span>Питание</span>
-            </a>
-            <a href="#" class="nav-item" onclick="showScreen('progress')">
-                <i class="fas fa-chart-line"></i>
-                <span>Прогресс</span>
-            </a>
-            <a href="#" class="nav-item" onclick="showScreen('profile')">
-                <i class="fas fa-user"></i>
-                <span>Профиль</span>
-            </a>
-        </nav>
-    </div>
-
-    <!-- Экран тренировок -->
-    <div id="workouts-screen" class="screen">
-        <div class="header">
-            <div class="header-content">
-                <h1><i class="fas fa-dumbbell"></i> Тренировки</h1>
-                <p>Выберите программу для занятий</p>
-                <button class="btn-small" onclick="showSettings()" style="margin-top: 10px;">
-                    <i class="fas fa-cog"></i> Настройки
+            
+            <!-- Быстрые действия -->
+            <div class="quick-actions">
+                <button class="quick-action-btn" onclick="showScreen('diary')">
+                    <i class="fas fa-book"></i>
+                    <span>Дневник</span>
+                </button>
+                <button class="quick-action-btn" onclick="showScreen('calculator')">
+                    <i class="fas fa-calculator"></i>
+                    <span>Калькулятор</span>
+                </button>
+                <button class="quick-action-btn" onclick="addManualDiaryEntry()">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Добавить тренировку</span>
                 </button>
             </div>
         </div>
-        
-        <div class="main-content">
-            <!-- Фильтры тренировок -->
+    </div>
+
+    <!-- ЭКРАН ТРЕНИРОВОК -->
+    <div id="workouts-screen" class="screen">
+        <div class="workouts-container">
+            <h1><i class="fas fa-dumbbell"></i> Тренировки</h1>
+            <p class="screen-description">23 готовые тренировки для дома, зала и кардио</p>
+            
+            <!-- Фильтры -->
             <div class="workout-filters">
                 <button class="filter-btn active" onclick="filterWorkouts('all')">Все</button>
                 <button class="filter-btn" onclick="filterWorkouts('home')">Домашние</button>
@@ -247,369 +244,387 @@
             </div>
             
             <!-- Список тренировок -->
-            <div class="workout-list" id="workout-list">
-                <!-- Динамически загрузится -->
+            <div id="workout-list" class="workout-list">
+                <!-- Динамически загружается -->
             </div>
         </div>
     </div>
 
-    <!-- Экран питания -->
+    <!-- ЭКРАН ПИТАНИЯ -->
     <div id="nutrition-screen" class="screen">
-        <div class="header">
-            <div class="header-content">
-                <h1><i class="fas fa-utensils"></i> Питание</h1>
-                <p>План питания и рецепты</p>
-            </div>
-        </div>
-        
-        <div class="main-content">
-            <!-- Навигация по питанию -->
-            <div class="nutrition-nav">
-                <button class="nutrition-tab active" onclick="showNutritionTab('week')">Неделя</button>
+        <div class="nutrition-container">
+            <h1><i class="fas fa-utensils"></i> Питание</h1>
+            
+            <!-- Вкладки питания -->
+            <div class="nutrition-tabs">
+                <button class="nutrition-tab active" onclick="showNutritionTab('week')">Недельный план</button>
                 <button class="nutrition-tab" onclick="showNutritionTab('recipes')">Рецепты</button>
                 <button class="nutrition-tab" onclick="showNutritionTab('my-meals')">Мои блюда</button>
-                <button class="nutrition-tab" onclick="showNutritionTab('calculator')">Калькулятор</button>
+                <button class="nutrition-tab" onclick="showNutritionTab('calculator')">Калькулятор БЖУ</button>
+                <button class="nutrition-tab" onclick="showNutritionTab('diary')">Дневник питания</button>
             </div>
             
-            <!-- Контент питания -->
-            <div class="nutrition-content">
-                <!-- План на неделю -->
-                <div id="week-plan" class="nutrition-tab-content active">
-                    <div class="week-days">
-                        <button class="day-btn active" onclick="showDayMeals('monday')">Пн</button>
-                        <button class="day-btn" onclick="showDayMeals('tuesday')">Вт</button>
-                        <button class="day-btn" onclick="showDayMeals('wednesday')">Ср</button>
-                        <button class="day-btn" onclick="showDayMeals('thursday')">Чт</button>
-                        <button class="day-btn" onclick="showDayMeals('friday')">Пт</button>
-                        <button class="day-btn" onclick="showDayMeals('saturday')">Сб</button>
-                        <button class="day-btn" onclick="showDayMeals('sunday')">Вс</button>
-                    </div>
-                    
-                    <div id="day-meals">
-                        <!-- Меню дня загрузится динамически -->
-                    </div>
+            <!-- Недельный план питания -->
+            <div id="week-plan" class="nutrition-tab-content active">
+                <div class="day-selector">
+                    <button class="day-btn active" onclick="showDayMeals('monday')">Пн</button>
+                    <button class="day-btn" onclick="showDayMeals('tuesday')">Вт</button>
+                    <button class="day-btn" onclick="showDayMeals('wednesday')">Ср</button>
+                    <button class="day-btn" onclick="showDayMeals('thursday')">Чт</button>
+                    <button class="day-btn" onclick="showDayMeals('friday')">Пт</button>
+                    <button class="day-btn" onclick="showDayMeals('saturday')">Сб</button>
+                    <button class="day-btn" onclick="showDayMeals('sunday')">Вс</button>
                 </div>
                 
-                <!-- Рецепты -->
-                <div id="recipes-tab" class="nutrition-tab-content">
-                    <div style="text-align: center; margin-bottom: 20px;">
-                        <h2><i class="fas fa-book-open"></i> Рецепты</h2>
-                        <p>Выберите рецепт для просмотра</p>
-                    </div>
+                <div id="day-meals" class="day-meals">
+                    <!-- Динамически загружается -->
+                </div>
+            </div>
+            
+            <!-- Рецепты -->
+            <div id="recipes-tab" class="nutrition-tab-content">
+                <div id="recipes-list" class="recipes-list">
+                    <!-- Динамически загружается -->
+                </div>
+            </div>
+            
+            <!-- Мои блюда -->
+            <div id="my-meals" class="nutrition-tab-content">
+                <div class="section-header">
+                    <h3>Мои блюда</h3>
+                    <button class="btn-small" onclick="showAddMealForm()">
+                        <i class="fas fa-plus"></i> Добавить
+                    </button>
+                </div>
+                <div id="my-meals-list" class="my-meals-list">
+                    <!-- Динамически загружается -->
+                </div>
+            </div>
+            
+            <!-- Калькулятор БЖУ -->
+            <div id="bju-calculator" class="nutrition-tab-content">
+                <div class="calculator-card">
+                    <h3>Калькулятор БЖУ</h3>
+                    <p>Рассчитайте норму белков, жиров и углеводов</p>
                     
-                    <div class="recipes-grid" id="recipes-list">
-                        <!-- Рецепты загрузятся динамически -->
+                    <input type="number" id="calories-input" class="form-input" placeholder="Ваша дневная норма калорий" value="2000">
+                    
+                    <select id="bju-goal" class="form-select">
+                        <option value="weight_loss">Похудение</option>
+                        <option value="maintenance" selected>Поддержание веса</option>
+                        <option value="muscle_gain">Набор массы</option>
+                    </select>
+                    
+                    <button class="btn-primary" onclick="calculateBJU()">
+                        <i class="fas fa-calculator"></i> Рассчитать БЖУ
+                    </button>
+                    
+                    <div id="bju-result" class="calculator-result" style="display: none;">
+                        <!-- Результаты расчета -->
                     </div>
                 </div>
-
-                <!-- Мои блюда -->
-                <div id="my-meals" class="nutrition-tab-content">
-                    <div style="text-align: center; margin-bottom: 30px;">
-                        <h2><i class="fas fa-utensils"></i> Мои блюда</h2>
-                        <p>Добавляйте свои собственные рецепты</p>
-                        <button class="btn-primary" onclick="showAddMealForm()">
-                            <i class="fas fa-plus"></i> Добавить блюдо
-                        </button>
-                    </div>
-                    
-                    <div id="my-meals-list">
-                        <!-- Список пользовательских блюд -->
-                    </div>
-                </div>
-                
-                <!-- Калькулятор БЖУ -->
-                <div id="bju-calculator" class="nutrition-tab-content">
-                    <div class="calculator-card">
-                        <h3><i class="fas fa-calculator"></i> Калькулятор БЖУ</h3>
-                        <input type="number" id="calories-input" class="form-input" placeholder="Калорий в день" value="2000">
-                        <select id="bju-goal" class="form-select">
-                            <option value="weight_loss">Похудение</option>
-                            <option value="maintenance">Поддержание</option>
-                            <option value="muscle_gain">Набор массы</option>
-                        </select>
-                        <button class="btn-primary" onclick="calculateBJU()">Рассчитать БЖУ</button>
-                        <div id="bju-result" class="result-card" style="display: none;"></div>
+            </div>
+            
+            <!-- Дневник питания -->
+            <div id="diary-tab" class="nutrition-tab-content">
+                <div class="diary-container">
+                    <h3>Дневник тренировок</h3>
+                    <button class="btn-primary" onclick="addManualDiaryEntry()" style="margin-bottom: 20px;">
+                        <i class="fas fa-plus"></i> Добавить тренировку вручную
+                    </button>
+                    <div id="diary-entries">
+                        <!-- Динамически загружается -->
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Экран калькулятора -->
+    <!-- ЭКРАН КАЛЬКУЛЯТОРА -->
     <div id="calculator-screen" class="screen">
-        <div class="header">
-            <div class="header-content">
-                <h1><i class="fas fa-calculator"></i> Калькулятор</h1>
-                <p>Рассчитайте ваши нормы</p>
-            </div>
-        </div>
-        
-        <div class="main-content">
+        <div class="calculator-container">
+            <h1><i class="fas fa-calculator"></i> Калькулятор калорий</h1>
+            <p class="screen-description">Рассчитайте вашу дневную норму калорий</p>
+            
             <div class="calculator-card">
-                <h2><i class="fas fa-fire"></i> Калькулятор калорий</h2>
-                
-                <div class="gender-select">
+                <div class="gender-selector">
                     <button class="gender-btn active" onclick="selectGender('male')">Мужчина</button>
                     <button class="gender-btn" onclick="selectGender('female')">Женщина</button>
                 </div>
                 
-                <div class="form-row">
-                    <input type="number" id="calc-age" class="form-input" placeholder="Возраст" value="25">
-                    <input type="number" id="calc-height" class="form-input" placeholder="Рост, см" value="175">
-                </div>
-                
-                <input type="number" id="calc-weight" class="form-input" placeholder="Вес, кг" value="70">
+                <input type="number" id="calc-age" class="form-input" placeholder="Возраст" value="25">
+                <input type="number" id="calc-height" class="form-input" placeholder="Рост (см)" value="180">
+                <input type="number" id="calc-weight" class="form-input" placeholder="Вес (кг)" value="75">
                 
                 <select id="calc-activity" class="form-select">
                     <option value="1.2">Сидячий образ жизни</option>
-                    <option value="1.375">Легкая активность (1-3 тренировки)</option>
-                    <option value="1.55" selected>Умеренная активность (3-5 тренировок)</option>
+                    <option value="1.375">Легкая активность (1-3 тренировки в неделю)</option>
+                    <option value="1.55" selected>Средняя активность (3-5 тренировок)</option>
                     <option value="1.725">Высокая активность (6-7 тренировок)</option>
-                    <option value="1.9">Экстремальная активность</option>
+                    <option value="1.9">Очень высокая активность</option>
                 </select>
                 
                 <select id="calc-goal" class="form-select">
-                    <option value="loss">Похудение (-20%)</option>
+                    <option value="loss">Похудение</option>
                     <option value="maintenance">Поддержание веса</option>
-                    <option value="gain">Набор массы (+20%)</option>
+                    <option value="gain">Набор массы</option>
                 </select>
                 
-                <button class="btn-primary" onclick="calculateCalories()">Рассчитать калории</button>
+                <button class="btn-primary" onclick="calculateCalories()">
+                    <i class="fas fa-calculator"></i> Рассчитать калории
+                </button>
                 
-                <div id="calorie-result" class="result-card" style="display: none;"></div>
-            </div>
-            
-            <div class="history-card">
-                <h3><i class="fas fa-history"></i> История расчетов</h3>
-                <div id="calculation-history"></div>
+                <div id="calorie-result" class="calculator-result" style="display: none;">
+                    <!-- Результаты расчета -->
+                </div>
+                
+                <!-- История расчетов -->
+                <div class="calculation-history">
+                    <h3>История расчетов</h3>
+                    <div id="calculation-history">
+                        <!-- Динамически загружается -->
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Экран прогресса -->
+    <!-- ЭКРАН ПРОГРЕССА -->
     <div id="progress-screen" class="screen">
-        <div class="header">
-            <div class="header-content">
-                <h1><i class="fas fa-chart-line"></i> Прогресс</h1>
-                <p>Ваша статистика и достижения</p>
-            </div>
-        </div>
-        
-        <div class="main-content">
+        <div class="progress-container">
+            <h1><i class="fas fa-chart-line"></i> Прогресс</h1>
+            
+            <!-- Общая статистика -->
             <div class="stats-grid">
-                <div class="stat-card">
+                <div class="stat-card large">
                     <div class="stat-icon" style="background: #007AFF;">
                         <i class="fas fa-dumbbell"></i>
                     </div>
                     <div class="stat-info">
                         <div class="stat-value" id="total-workouts">0</div>
-                        <div class="stat-label">тренировок</div>
+                        <div class="stat-label">Всего тренировок</div>
                     </div>
                 </div>
-                <div class="stat-card">
+                <div class="stat-card large">
                     <div class="stat-icon" style="background: #4CD964;">
                         <i class="fas fa-clock"></i>
                     </div>
                     <div class="stat-info">
                         <div class="stat-value" id="total-hours">0</div>
-                        <div class="stat-label">часов</div>
+                        <div class="stat-label">Часов тренировок</div>
                     </div>
                 </div>
-                <div class="stat-card">
+                <div class="stat-card large">
                     <div class="stat-icon" style="background: #FF9500;">
                         <i class="fas fa-fire"></i>
                     </div>
                     <div class="stat-info">
                         <div class="stat-value" id="total-calories-burned">0</div>
-                        <div class="stat-label">ккал сожжено</div>
+                        <div class="stat-label">Ккал сожжено</div>
                     </div>
                 </div>
-                <div class="stat-card">
+                <div class="stat-card large">
                     <div class="stat-icon" style="background: #FF3B30;">
-                        <i class="fas fa-calendar-alt"></i>
+                        <i class="fas fa-fire"></i>
                     </div>
                     <div class="stat-info">
                         <div class="stat-value" id="current-streak">0</div>
-                        <div class="stat-label">дней подряд</div>
+                        <div class="stat-label">Дней подряд</div>
                     </div>
                 </div>
             </div>
             
-            <div class="progress-chart">
-                <h3><i class="fas fa-chart-bar"></i> Активность за неделю</h3>
-                <div class="chart-container">
-                    <div id="activity-chart" class="chart"></div>
+            <!-- График активности -->
+            <div class="section">
+                <h3>Активность за неделю</h3>
+                <div class="activity-chart" id="activity-chart">
+                    <!-- Динамически загружается -->
                 </div>
             </div>
             
-            <div class="achievements">
-                <h3><i class="fas fa-trophy"></i> Достижения</h3>
-                <div class="achievement-list" id="achievement-list"></div>
+            <!-- Достижения -->
+            <div class="section">
+                <div class="section-header">
+                    <h3>Достижения</h3>
+                    <span class="achievement-count">6</span>
+                </div>
+                <div id="achievement-list" class="achievement-list">
+                    <!-- Динамически загружается -->
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Экран профиля -->
+    <!-- ЭКРАН ДНЕВНИКА -->
+    <div id="diary-screen" class="screen">
+        <div class="diary-container">
+            <h1><i class="fas fa-book"></i> Дневник тренировок</h1>
+            
+            <button class="btn-primary" onclick="addManualDiaryEntry()" style="margin-bottom: 20px;">
+                <i class="fas fa-plus"></i> Добавить тренировку вручную
+            </button>
+            
+            <div id="diary-entries">
+                <!-- Динамически загружается -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ЭКРАН ПРОФИЛЯ -->
     <div id="profile-screen" class="screen">
-        <div class="header">
-            <div class="header-content">
-                <h1><i class="fas fa-user"></i> Профиль</h1>
-                <p id="profile-email">demo@fitnesspro.ru</p>
-            </div>
-        </div>
-        
-        <div class="main-content">
-            <div class="profile-card">
-                <div class="profile-header">
-                    <div class="avatar">
-                        <span id="profile-initials">A</span>
-                    </div>
-                    <div class="profile-info">
-                        <h2 id="profile-name">Алексей</h2>
-                        <p id="profile-goal">Набор массы</p>
-                    </div>
+        <div class="profile-container">
+            <h1><i class="fas fa-user"></i> Профиль</h1>
+            
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <span id="profile-initials">А</span>
                 </div>
-                
-                <div class="profile-details">
-                    <div class="detail-item">
-                        <span class="detail-label"><i class="fas fa-birthday-cake"></i> Возраст</span>
-                        <span class="detail-value" id="profile-age">25 лет</span>
-                    </div>
-                    <div class="detail-item">
-                        <span class="detail-label"><i class="fas fa-venus-mars"></i> Пол</span>
-                        <span class="detail-value" id="profile-gender">Мужской</span>
-                    </div>
-                    <div class="detail-item">
-                        <span class="detail-label"><i class="fas fa-weight"></i> Вес</span>
-                        <span class="detail-value" id="profile-weight">75 кг</span>
-                    </div>
-                    <div class="detail-item">
-                        <span class="detail-label"><i class="fas fa-ruler-vertical"></i> Рост</span>
-                        <span class="detail-value" id="profile-height">180 см</span>
-                    </div>
+                <div class="profile-info">
+                    <h2 id="profile-name">Алексей</h2>
+                    <p id="profile-email">demo@fitnesspro.ru</p>
                 </div>
+                <button class="edit-btn" onclick="showEditProfile()">
+                    <i class="fas fa-edit"></i>
+                </button>
             </div>
             
-            <div class="settings-card">
-                <h3><i class="fas fa-cog"></i> Настройки</h3>
-                <div class="setting-item">
-                    <div class="setting-info">
-                        <h4>Уведомления</h4>
-                        <p>Напоминания о тренировках</p>
+            <div class="profile-details">
+                <div class="profile-detail">
+                    <i class="fas fa-birthday-cake"></i>
+                    <div>
+                        <div class="detail-label">Возраст</div>
+                        <div class="detail-value" id="profile-age">25 лет</div>
                     </div>
-                    <label class="switch">
-                        <input type="checkbox" id="notifications-toggle" checked>
-                        <span class="slider"></span>
-                    </label>
                 </div>
-                <div class="setting-item">
-                    <div class="setting-info">
-                        <h4>Темная тема</h4>
-                        <p>Автоматическое переключение</p>
+                <div class="profile-detail">
+                    <i class="fas fa-venus-mars"></i>
+                    <div>
+                        <div class="detail-label">Пол</div>
+                        <div class="detail-value" id="profile-gender">Мужской</div>
                     </div>
-                    <label class="switch">
-                        <input type="checkbox" id="darkmode-toggle">
-                        <span class="slider"></span>
-                    </label>
                 </div>
-                <div class="setting-item">
-                    <div class="setting-info">
-                        <h4>Напоминания о воде</h4>
-                        <p>Каждые 2 часа</p>
+                <div class="profile-detail">
+                    <i class="fas fa-weight"></i>
+                    <div>
+                        <div class="detail-label">Вес</div>
+                        <div class="detail-value" id="profile-weight">75 кг</div>
                     </div>
-                    <label class="switch">
-                        <input type="checkbox" id="water-reminders" checked>
-                        <span class="slider"></span>
-                    </label>
+                </div>
+                <div class="profile-detail">
+                    <i class="fas fa-ruler-vertical"></i>
+                    <div>
+                        <div class="detail-label">Рост</div>
+                        <div class="detail-value" id="profile-height">180 см</div>
+                    </div>
+                </div>
+                <div class="profile-detail">
+                    <i class="fas fa-bullseye"></i>
+                    <div>
+                        <div class="detail-label">Цель</div>
+                        <div class="detail-value" id="profile-goal">Набор массы</div>
+                    </div>
                 </div>
             </div>
             
-            <button class="btn-secondary" onclick="showEditProfile()">
-                <i class="fas fa-edit"></i> Редактировать профиль
-            </button>
-            
-            <button class="btn-logout" onclick="logout()">
-                <i class="fas fa-sign-out-alt"></i> Выйти из аккаунта
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Выйти
             </button>
         </div>
     </div>
 
-    <!-- Таймер тренировки -->
+    <!-- ТАЙМЕР ТРЕНИРОВКИ -->
     <div id="workout-timer" class="workout-timer" style="display: none;">
         <div class="timer-header">
             <h2 id="timer-workout-name">Тренировка</h2>
-            <button class="timer-close" onclick="hideTimer()">×</button>
+            <button class="close-btn" onclick="hideTimer()">
+                <i class="fas fa-times"></i>
+            </button>
         </div>
+        
         <div class="timer-display">
-            <div class="timer-time" id="timer-display">00:00</div>
-            <div class="timer-label" id="timer-label">Отдых</div>
+            <div id="timer-label" class="timer-label">Упражнение</div>
+            <div id="timer-display" class="timer-time">00:00</div>
+            <div class="timer-progress">
+                <div id="timer-progress" class="timer-progress-fill"></div>
+            </div>
         </div>
+        
         <div class="timer-controls">
-            <button class="timer-btn" onclick="pauseTimer()" id="pause-btn">
+            <button id="pause-btn" class="timer-btn" onclick="pauseTimer()">
                 <i class="fas fa-pause"></i> Пауза
             </button>
-            <button class="timer-btn" onclick="skipRest()" id="skip-btn">
+            <button class="timer-btn" onclick="skipRest()">
                 <i class="fas fa-forward"></i> Пропустить отдых
             </button>
-            <button class="timer-btn btn-danger" onclick="stopWorkout()">
+            <button class="timer-btn" onclick="stopWorkout()">
                 <i class="fas fa-stop"></i> Завершить
             </button>
         </div>
-        <div class="timer-progress">
-            <div class="progress-bar" id="timer-progress"></div>
-        </div>
     </div>
 
-    <!-- Кнопка добавления блюда -->
-    <button class="add-btn" id="add-meal-btn" onclick="showAddMealForm()" style="display: none;">
-        <i class="fas fa-plus"></i>
-    </button>
-
-    <!-- Модальное окно настроек -->
+    <!-- МОДАЛЬНОЕ ОКНО НАСТРОЕК -->
     <div id="settings-modal" class="modal" style="display: none;">
         <div class="modal-content">
             <div class="modal-header">
-                <h2><i class="fas fa-cog"></i> Настройки тренировок</h2>
-                <button class="modal-close" onclick="closeSettings()">×</button>
+                <h2>Настройки</h2>
+                <button class="close-btn" onclick="closeSettings()">
+                    <i class="fas fa-times"></i>
+                </button>
             </div>
+            
             <div class="modal-body">
                 <div class="setting-item">
-                    <label>Время отдыха между подходами (секунды):</label>
-                    <input type="number" id="rest-time" class="form-input" value="60" min="10" max="300">
+                    <label for="rest-time">Время отдыха между подходами (секунд)</label>
+                    <input type="number" id="rest-time" class="form-input" min="10" max="300" value="60">
                 </div>
+                
                 <div class="setting-item">
-                    <label>Автопереход к следующему упражнению:</label>
-                    <label class="switch">
-                        <input type="checkbox" id="auto-next" checked>
-                        <span class="slider"></span>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="auto-next">
+                        <span>Автоматический переход к следующему упражнению</span>
                     </label>
                 </div>
+                
                 <div class="setting-item">
-                    <label>Звуковые уведомления:</label>
-                    <label class="switch">
-                        <input type="checkbox" id="sound-notifications" checked>
-                        <span class="slider"></span>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="sound-notifications">
+                        <span>Звуковые уведомления</span>
                     </label>
                 </div>
+                
                 <div class="setting-item">
-                    <label>Вибрация при окончании отдыха:</label>
-                    <label class="switch">
-                        <input type="checkbox" id="vibration" checked>
-                        <span class="slider"></span>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="vibration">
+                        <span>Вибрация</span>
                     </label>
                 </div>
-                <button class="btn-primary" onclick="saveSettings()" style="margin-top: 20px; width: 100%;">
+                
+                <button class="btn-primary" onclick="saveSettings()" style="margin-top: 30px;">
                     Сохранить настройки
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Уведомления -->
-    <div id="notification" class="notification"></div>
-
-    <!-- JavaScript -->
+    <!-- Подключаем скрипты -->
     <script src="script.js"></script>
     <script src="timer.js"></script>
+    
+    <!-- Инициализация -->
+    <script>
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            // Добавляем обработчики для кнопок дневника
+            const diaryBtn = document.createElement('div');
+            diaryBtn.className = 'nav-item';
+            diaryBtn.innerHTML = '<i class="fas fa-book"></i><span>Дневник</span>';
+            diaryBtn.onclick = function() { showScreen('diary'); };
+            
+            const bottomNav = document.querySelector('.bottom-nav');
+            if (bottomNav) {
+                bottomNav.appendChild(diaryBtn);
+            }
+        });
+    </script>
 </body>
 </html>
